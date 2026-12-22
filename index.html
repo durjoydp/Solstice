@@ -1925,39 +1925,23 @@ window.SOL = window.SOL || {};
   }
 
 
-  /* ---------- 2027 monthly goals panel ---------- */
+  /* ---------- compact 2027 goals widget ---------- */
   function goals2027Panel() {
-    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    let goals = {};
-    try { goals = JSON.parse(localStorage.getItem('solstice_2027_month_goals') || '{}') || {}; } catch (e) {}
-    const entries = months.map(function (month, i) {
-      const g = goals[i] || {};
-      const title = g.title || '';
-      const done = !!g.done;
-      return '<article class="g27-month' + (done ? ' is-complete' : '') + '">' +
-        '<div class="g27-month-top"><span class="g27-number">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<div class="g27-month-name"><b>' + month + '</b><small>' + (done ? 'Goal completed' : (title ? 'Your monthly focus' : 'Add a goal for this month')) + '</small></div>' +
-        '<label class="g27-check"><input type="checkbox" data-g27-done="' + i + '"' + (done ? ' checked' : '') + '><span></span></label></div>' +
-        '<textarea data-g27-title="' + i + '" maxlength="180" placeholder="What do you want to achieve in ' + month + '?">' + String(title).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</textarea>' +
-        '</article>';
-    }).join('');
-    const count = months.filter(function (_, i) { return goals[i] && goals[i].done; }).length;
-    const pct = Math.round(count / 12 * 100);
-    return '<section class="g27-panel" id="goals-2027">' +
-      '<div class="g27-head"><div><div class="g27-eyebrow"><span></span> YOUR YEAR, BY DESIGN</div>' +
-      '<h2>Make 2027 <em>count.</em></h2><p>Big dreams become real when you give each month a direction.</p></div>' +
-      '<div class="g27-year">2027 <span>✦</span></div></div>' +
-      '<div class="g27-progress"><div class="g27-progress-copy"><b>' + count + ' <small>/ 12 months completed</small></b><span>' + pct + '%</span></div><div class="g27-track"><i style="width:' + pct + '%"></i></div></div>' +
-      '<div class="g27-grid">' + entries + '</div>' +
-      '<div class="g27-foot"><span>✧ A little progress every month adds up.</span><button type="button" class="g27-clear" data-g27-clear>Clear all goals</button></div>' +
+    return '<section class="goal-widget" id="goal-widget">' +
+      '<div class="gw-title"><div><span class="gw-kicker">YOUR PLAN</span><h3>Goal <em>2027</em></h3></div><span class="gw-spark">✦</span></div>' +
+      '<div class="gw-section"><div class="gw-section-head"><b>Yearly checklist</b><span data-gw-year-count>0/0</span></div>' +
+      '<div class="gw-list" data-gw-year-list></div><form class="gw-add" data-gw-year-form><input name="goal" maxlength="120" placeholder="Add a yearly goal…" autocomplete="off"><button aria-label="Add yearly goal">+</button></form></div>' +
+      '<div class="gw-month-wrap"><button class="gw-month-trigger" type="button"><span>Monthly goals</span><span class="gw-month-picked" data-gw-picked>Choose month</span><span class="gw-chevron">⌄</span></button>' +
+      '<div class="gw-month-menu" data-gw-month-menu>' +
+      ['January','February','March','April','May','June','July','August','September','October','November','December'].map(function(m,i){return '<button type="button" data-gw-month="'+i+'">'+m+'<span>›</span></button>';}).join('') +
+      '</div></div>' +
+      '<div class="gw-month-content" data-gw-month-content><p>Select a month to add its checklist.</p></div>' +
       '</section>';
   }
 
-  window.solsticeGoalsRender = goals2027Panel;
-
   function viewToday() {
     if (!ST.active().length) return emptyToday();
-    return '<div class="view today-layout"><div class="col-main">' + hero() + goals2027Panel() + tiles() + habitsSection() + '<div class="row2">' + moodCard() + weekCard() + '</div></div><aside class="col-side">' + sidePanel() + '</aside></div>';
+    return '<div class="view today-layout"><div class="col-main">' + hero() + tiles() + habitsSection() + '<div class="row2">' + moodCard() + weekCard() + '</div></div><aside class="col-side">' + sidePanel() + '</aside></div>';
   }
 
   /* ---------- calendar ---------- */
@@ -3632,6 +3616,94 @@ window.SOL = window.SOL || {};
     const panel=document.getElementById('goals-2027');
     if(panel&&window.solsticeGoalsRender)panel.outerHTML=window.solsticeGoalsRender();
   });
+})();
+</script>
+
+
+<style>
+/* Compact goals widget — uses the app's existing theme variables */
+.goal-widget{margin-top:16px;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);color:var(--ink);position:relative;z-index:3}
+.gw-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.gw-kicker{display:block;color:var(--ink-3);font-size:9px;font-weight:700;letter-spacing:.15em;margin-bottom:2px}
+.gw-title h3{font:400 23px/1.1 var(--serif);letter-spacing:-.02em}
+.gw-title h3 em{color:var(--accent)}
+.gw-spark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--accent) 11%,var(--surface));color:var(--accent);font-size:15px}
+.gw-section{padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.gw-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:11px}
+.gw-section-head b{font-weight:650}.gw-section-head span{color:var(--ink-3);font-size:10px}
+.gw-list{display:grid;gap:6px}
+.gw-item{display:flex;align-items:center;gap:8px;min-width:0;font-size:11px;color:var(--ink-2)}
+.gw-item input{accent-color:var(--accent);width:13px;height:13px;flex:none}
+.gw-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.gw-item.done span{text-decoration:line-through;color:var(--ink-3)}
+.gw-remove{color:var(--ink-3);font-size:14px;line-height:1;padding:1px 3px}.gw-remove:hover{color:#e05268}
+.gw-add{display:flex;gap:6px;margin-top:9px}
+.gw-add input{min-width:0;flex:1;height:31px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);outline:none;font-size:10px}
+.gw-add input:focus{border-color:var(--accent)}
+.gw-add button{width:31px;height:31px;border-radius:9px;background:var(--accent);color:#fff;font-size:19px;line-height:1}
+.gw-month-wrap{position:relative;margin-top:12px}
+.gw-month-trigger{display:flex;align-items:center;gap:7px;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:11px;text-align:left}
+.gw-month-trigger>span:first-child{font-weight:650}
+.gw-month-picked{margin-left:auto;color:var(--accent);font-size:10px}
+.gw-chevron{color:var(--ink-3);font-size:14px;transition:transform .2s}
+.gw-month-wrap:hover .gw-chevron,.gw-month-wrap:focus-within .gw-chevron{transform:rotate(180deg)}
+.gw-month-menu{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:30;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.gw-month-wrap:hover .gw-month-menu,.gw-month-wrap:focus-within .gw-month-menu{display:grid}
+.gw-month-menu button{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px;color:var(--ink-2);font-size:10px;text-align:left}
+.gw-month-menu button:hover,.gw-month-menu button.active{background:color-mix(in srgb,var(--accent) 11%,var(--surface));color:var(--accent)}
+.gw-month-menu button span{color:var(--ink-3)}
+.gw-month-content{margin-top:9px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;min-height:45px}
+.gw-month-content>p{color:var(--ink-3);font-size:10px;line-height:1.5}
+.gw-month-content .gw-section-head{margin-bottom:7px}
+.gw-month-content .gw-add{margin-top:8px}
+.gw-month-content .gw-list{max-height:150px;overflow:auto}
+@media(max-width:900px){.goal-widget{margin-top:14px}}
+</style>
+<script>
+(function(){
+  const KEY='solstice_2027_goal_widget_v1';
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let selected=null;
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{year:[],months:{}}}catch(e){return {year:[],months:{}}}}
+  function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function renderList(items,scope){
+    return (items||[]).map((it,i)=>'<label class="gw-item'+(it.done?' done':'')+'"><input type="checkbox" data-gw-check="'+scope+'" data-gw-index="'+i+'" '+(it.done?'checked':'')+'><span>'+esc(it.text)+'</span><button type="button" class="gw-remove" data-gw-remove="'+scope+'" data-gw-index="'+i+'" aria-label="Remove goal">×</button></label>').join('');
+  }
+  function render(){
+    const root=document.getElementById('goal-widget');if(!root)return;
+    const d=load();
+    root.querySelector('[data-gw-year-list]').innerHTML=renderList(d.year,'year')||'<p class="gw-empty">No yearly goals yet.</p>';
+    root.querySelector('[data-gw-year-count]').textContent=(d.year||[]).filter(x=>x.done).length+'/'+(d.year||[]).length;
+    root.querySelectorAll('[data-gw-month]').forEach(b=>b.classList.toggle('active',Number(b.dataset.gwMonth)===selected));
+    root.querySelector('[data-gw-picked]').textContent=selected===null?'Choose month':months[selected];
+    const box=root.querySelector('[data-gw-month-content]');
+    if(selected===null){box.innerHTML='<p>Select a month from the dropdown to add its checklist.</p>';return}
+    const items=(d.months&&d.months[selected])||[];
+    box.innerHTML='<div class="gw-section-head"><b>'+months[selected]+' checklist</b><span>'+items.filter(x=>x.done).length+'/'+items.length+'</span></div><div class="gw-list">'+(renderList(items,'month')||'<p class="gw-empty">No goals for this month yet.</p>')+'</div><form class="gw-add" data-gw-month-form><input name="goal" maxlength="120" placeholder="Add a '+months[selected]+' goal…" autocomplete="off"><button aria-label="Add monthly goal">+</button></form>';
+  }
+  document.addEventListener('submit',function(e){
+    if(!e.target.matches('[data-gw-year-form],[data-gw-month-form]'))return;
+    e.preventDefault();const input=e.target.elements.goal;const value=input.value.trim();if(!value)return;
+    const d=load();if(e.target.matches('[data-gw-year-form]'))d.year.push({text:value,done:false});
+    else {d.months=d.months||{};d.months[selected]=d.months[selected]||[];d.months[selected].push({text:value,done:false})}
+    save(d);render();
+  });
+  document.addEventListener('change',function(e){
+    if(!e.target.matches('[data-gw-check]'))return;
+    const d=load(),scope=e.target.dataset.gwCheck,i=Number(e.target.dataset.gwIndex);
+    const arr=scope==='year'?d.year:(d.months&&d.months[selected])||[];
+    if(arr[i])arr[i].done=e.target.checked;save(d);render();
+  });
+  document.addEventListener('click',function(e){
+    const b=e.target.closest('[data-gw-month]');
+    if(b){selected=Number(b.dataset.gwMonth);render();return}
+    const rm=e.target.closest('[data-gw-remove]');
+    if(rm){const d=load(),scope=rm.dataset.gwRemove,i=Number(rm.dataset.gwIndex);const arr=scope==='year'?d.year:(d.months&&d.months[selected])||[];arr.splice(i,1);save(d);render()}
+  });
+  const obs=new MutationObserver(render);
+  function start(){const root=document.getElementById('goal-widget');if(root){render();obs.observe(root.parentNode,{childList:true});}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 
