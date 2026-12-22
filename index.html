@@ -1941,7 +1941,7 @@ window.SOL = window.SOL || {};
 
   function viewToday() {
     if (!ST.active().length) return emptyToday();
-    return '<div class="view today-layout"><div class="col-main">' + hero() + tiles() + habitsSection() + '<div class="row2">' + moodCard() + weekCard() + '</div></div><aside class="col-side">' + sidePanel() + '</aside></div>';
+    return '<div class="view today-layout"><div class="col-main">' + hero() + tiles() + habitsSection() + '<div class="row2">' + moodCard() + weekCard() + '</div></div><aside class="col-side">' + sidePanel() + goals2027Panel() + '</aside></div>';
   }
 
   /* ---------- calendar ---------- */
@@ -3701,8 +3701,15 @@ window.SOL = window.SOL || {};
     const rm=e.target.closest('[data-gw-remove]');
     if(rm){const d=load(),scope=rm.dataset.gwRemove,i=Number(rm.dataset.gwIndex);const arr=scope==='year'?d.year:(d.months&&d.months[selected])||[];arr.splice(i,1);save(d);render()}
   });
-  const obs=new MutationObserver(render);
-  function start(){const root=document.getElementById('goal-widget');if(root){render();obs.observe(root.parentNode,{childList:true});}}
+  function start(){
+    function initIfNeeded(){
+      const root=document.getElementById('goal-widget');
+      if(root && root.dataset.gwReady!=='1'){root.dataset.gwReady='1';render();}
+    }
+    initIfNeeded();
+    const obs=new MutationObserver(initIfNeeded);
+    obs.observe(document.body,{childList:true,subtree:true});
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
